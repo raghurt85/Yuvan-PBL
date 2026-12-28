@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Tank Overflow Alert System — Interactive Prototype Simulation</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Carbon effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared foundation tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+      --focus-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f62fe;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Prototype simulation material & state tokens */
+      --alert-surface: #fff1f1;
+      --alert-border: #da1e28;
+      --safe-surface: #defbe6;
+      --safe-border: #198038;
+      --warn-surface: #fcf4d6;
+      --mat-bench: #e8eaed;
+      --mat-cardboard: #c8a477;
+      --mat-cardboard-edge: #9b774d;
+      --mat-tape: #e6d8a8;
+      --mat-tape-edge: #bfb07f;
+      --mat-bottle-fill: #eef6fb;
+      --mat-bottle-rim: #52738c;
+      --mat-bottle-highlight: #ffffff;
+      --mat-water: #4da6ff;
+      --mat-water-deep: #1b73d1;
+      --mat-water-surface: #99ceff;
+      --mat-faucet: #6f7780;
+      --mat-faucet-dark: #454b52;
+      --mat-thermocol: #fafafa;
+      --mat-thermocol-shade: #d9e1e8;
+      --mat-thermocol-stroke: #7a8691;
+      --mat-wood: #bc8348;
+      --mat-wood-edge: #855525;
+      --mat-foil: #cfd7df;
+      --mat-foil-bright: #f4f7fa;
+      --mat-foil-stroke: #5f6b75;
+      --mat-clip: #4b5563;
+      --mat-clip-active: #0f62fe;
+      --mat-wire-pos: #da1e28;
+      --mat-wire-neg: #262626;
+      --mat-wire-switch: #0f62fe;
+      --mat-wire-inactive: #a8b0b8;
+      --mat-battery-body: #262930;
+      --mat-battery-cap: #d49b27;
+      --mat-battery-aa: #198038;
+      --mat-battery-terminal: #c2c8d1;
+      --mat-buzzer-body: #1f242d;
+      --mat-buzzer-cone: #39414f;
+      --mat-current-dot: #ffd60a;
+      --mat-highlight-halo: #0f62fe;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-shadow);
+    }
+
+    /* Typography */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    /* Header bar */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons (Carbon sharp corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 500;
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--on-surface);
+    }
+    .btn-active-fill {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-active-drain {
+      background: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+
+    /* Main Asymmetric Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Flat gray layers (Carbon) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    /* Left Column: Apparatus Canvas */
+    .apparatus-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .apparatus-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .status-tag--alert {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .status-tag--safe {
+      background: var(--safe-surface);
+      color: var(--on-surface);
+    }
+
+    .svg-stage {
+      background: var(--background);
+      border: var(--rule);
+      position: relative;
+      width: 100%;
+    }
+
+    .sim-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 360px;
+      user-select: none;
+    }
+
+    /* SVG Material Classes (zero inline hex in body!) */
+    .svg-bench { fill: var(--mat-bench); }
+    .svg-bench-line { stroke: var(--outline); stroke-width: 1.5; }
+    .svg-cardboard { fill: var(--mat-cardboard); stroke: var(--mat-cardboard-edge); stroke-width: 1.5; }
+    .svg-tape { fill: var(--mat-tape); stroke: var(--mat-tape-edge); stroke-width: 1; opacity: 0.92; }
+    .svg-bottle-bg { fill: var(--mat-bottle-fill); }
+    .svg-bottle-wall { fill: none; stroke: var(--mat-bottle-rim); stroke-width: 2.5; }
+    .svg-bottle-shine { stroke: var(--mat-bottle-highlight); stroke-width: 3; stroke-linecap: round; opacity: 0.7; }
+    .svg-grad-line { stroke: var(--mat-bottle-rim); stroke-width: 1; }
+    .svg-grad-line-full { stroke: var(--error); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .svg-grad-text { font-family: var(--font-label); font-size: 10px; fill: var(--on-surface-variant); }
+    .svg-grad-text-full { font-family: var(--font-label); font-size: 10px; font-weight: 700; fill: var(--error); }
+    .svg-water { fill: var(--mat-water); opacity: 0.78; }
+    .svg-water-deep { fill: var(--mat-water-deep); opacity: 0.35; }
+    .svg-water-top { fill: var(--mat-water-surface); opacity: 0.9; }
+    .svg-stream { fill: var(--mat-water); opacity: 0.85; }
+    .svg-faucet { fill: var(--mat-faucet); stroke: var(--mat-faucet-dark); stroke-width: 1.5; }
+    .svg-faucet-knob { fill: var(--primary); }
+    .svg-faucet-knob-drain { fill: var(--on-surface); }
+    .svg-thermocol { fill: var(--mat-thermocol); stroke: var(--mat-thermocol-stroke); stroke-width: 1.5; }
+    .svg-thermocol-shade { fill: var(--mat-thermocol-shade); }
+    .svg-stick { fill: var(--mat-wood); stroke: var(--mat-wood-edge); stroke-width: 1.25; }
+    .svg-foil { fill: var(--mat-foil); stroke: var(--mat-foil-stroke); stroke-width: 1.25; }
+    .svg-foil-shine { fill: var(--mat-foil-bright); }
+    .svg-clip { fill: none; stroke: var(--mat-clip); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-clip-closed { stroke: var(--mat-clip-active); }
+    .svg-bridge { fill: var(--surface-container-high); stroke: var(--outline); stroke-width: 1.2; }
+    .svg-wire-pos { fill: none; stroke: var(--mat-wire-pos); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-wire-neg { fill: none; stroke: var(--mat-wire-neg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-wire-sw { fill: none; stroke: var(--mat-wire-switch); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-battery-body { fill: var(--mat-battery-body); stroke: var(--on-surface); stroke-width: 1.5; }
+    .svg-battery-cap { fill: var(--mat-battery-cap); }
+    .svg-battery-aa { fill: var(--mat-battery-aa); stroke: var(--on-surface); stroke-width: 1.25; }
+    .svg-battery-term { fill: var(--mat-battery-terminal); stroke: var(--outline); stroke-width: 1; }
+    .svg-battery-text { font-family: var(--font-label); font-size: 11px; font-weight: 600; fill: var(--on-primary); }
+    .svg-buzzer-body { fill: var(--mat-buzzer-body); stroke: var(--on-surface); stroke-width: 1.5; }
+    .svg-buzzer-cone { fill: var(--mat-buzzer-cone); }
+    .svg-buzzer-ring { fill: none; stroke: var(--error); stroke-width: 2.2; stroke-linecap: round; }
+    .svg-label-mono { font-family: var(--font-label); font-size: 10.5px; fill: var(--on-surface); font-weight: 600; }
+    .svg-label-sub { font-family: var(--font-label); font-size: 9.5px; fill: var(--on-surface-variant); }
+    .svg-current-dot { fill: var(--mat-current-dot); stroke: var(--on-surface); stroke-width: 1; }
+    .svg-loupe-bg { fill: var(--background); stroke: var(--on-surface); stroke-width: 1.5; }
+    .svg-callout-box { fill: var(--surface-container-low); stroke: var(--outline-variant); stroke-width: 1; }
+    .svg-spotlight { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .svg-interactive-part { cursor: pointer; }
+    .svg-interactive-part:hover { opacity: 0.88; }
+
+    /* Acoustic wave pulse animation */
+    @keyframes soundWavePulse {
+      0% { opacity: 0.95; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+    .buzzer-wave-anim {
+      transform-origin: 535px 255px;
+      animation: soundWavePulse 650ms var(--ease-out) infinite;
+    }
+    .buzzer-wave-anim-2 {
+      transform-origin: 535px 255px;
+      animation: soundWavePulse 650ms var(--ease-out) 220ms infinite;
+    }
+
+    /* Component Inspector Strip */
+    .inspector-strip {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Right Column: Controls & Readouts */
+    .control-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Primary Alert Banner (Lead with result) */
+    .alert-banner {
+      padding: var(--space-md);
+      border-left: 4px solid var(--tertiary);
+      background: var(--safe-surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .alert-banner--alarm {
+      background: var(--alert-surface);
+      border-left-color: var(--error);
+    }
+    .alert-banner--near {
+      background: var(--warn-surface);
+      border-left-color: var(--warning);
+    }
+
+    .alert-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    /* Key Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .metric-tile--active {
+      border-bottom: var(--indicator);
+    }
+    .metric-tile--alarm {
+      border-bottom: 2px solid var(--error);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.65rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tank Controls */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .valve-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slider-input-row {
+      display: flex;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .range-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .range-control {
+      width: 100%;
+      height: 24px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .num-field-wrap {
+      width: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .carbon-input,
+    .carbon-select {
+      height: 40px;
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      border-radius: 0;
+    }
+    .carbon-select {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .preset-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--primary-container);
+    }
+    .preset-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Calibration Section */
+    .config-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Bottom Section: 5 Build Steps & Materials Checklist */
+    .reference-section {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      border-top: var(--rule);
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      border-left: 2px solid transparent;
+      background: var(--background);
+      text-align: left;
+      width: 100%;
+      border-top: none;
+      border-right: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-item:hover {
+      background: var(--surface-container-low);
+    }
+    .step-item.is-active {
+      background: var(--surface-container-low);
+      border-left: var(--indicator);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+      padding-top: 2px;
+    }
+    .step-title {
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .step-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .materials-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .materials-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .materials-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .materials-table tr:nth-child(even) td {
+      background: var(--surface-container-low);
+    }
+    .materials-table tr.is-highlighted td {
+      background: var(--primary-container);
+    }
+    .mat-qty {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer source attribution */
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    /* Container queries for dense telemetry */
+    .telemetry-wrap { container-type: inline-size; }
+    @container (max-width: 340px) {
+      .telemetry-grid { grid-template-columns: 1fr; }
+      .config-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 880px) {
+      .workspace-grid,
+      .reference-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .valve-row,
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+      .slider-input-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .num-field-wrap {
+        width: 100%;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="top-header">
+      <div>
+        <div class="label">Note 4.1 Prototype Simulation &bull; DIY Environmental Sensor</div>
+        <h1 class="headline">Tank Overflow <strong>Alert System</strong></h1>
+        <p class="subhead">Fill and drain the 2-liter cut-bottle tank to observe buoyancy lifting the thermocol float and wooden stick until the aluminum foil bridges both paper clip switches and sounds the buzzer.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sound" class="btn btn-secondary" onclick="toggleSound()" aria-pressed="true">
+          <i data-lucide="volume-2" aria-hidden="true"></i>
+          <span id="sound-label">Buzzer Audio: On</span>
+        </button>
+        <button type="button" id="btn-reset" class="btn btn-ghost" onclick="resetSimulation()">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Simulation Workspace -->
+    <section class="workspace-grid" aria-label="Interactive prototype simulator">
+      <!-- Left: Visual Rig -->
+      <div class="layer apparatus-panel">
+        <div class="apparatus-header">
+          <div>
+            <span class="label">Apparatus &amp; Circuit Diagram</span>
+          </div>
+          <span id="circuit-badge" class="status-tag status-tag--safe">OPEN CIRCUIT &mdash; SILENT</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="sim-svg" class="sim-svg" viewBox="0 0 680 520" role="img" aria-label="Interactive diagram of the DIY 2-liter water tank overflow alert prototype">
+            <defs>
+              <!-- Clip path inside 2-liter bottle tank -->
+              <clipPath id="tank-interior-clip">
+                <rect x="134" y="218" width="132" height="248" rx="4" />
+              </clipPath>
+              <!-- Clip path for contact detail loupe -->
+              <clipPath id="loupe-clip">
+                <circle cx="408" cy="122" r="56" />
+              </clipPath>
+            </defs>
+
+            <!-- Workbench surface -->
+            <rect x="0" y="476" width="680" height="44" class="svg-bench" />
+            <line x1="0" y1="476" x2="680" y2="476" class="svg-bench-line" />
+
+            <!-- Step 1: Cardboard base & tape -->
+            <g id="part-cardboard" class="svg-interactive-part" onclick="inspectPart('cardboard')">
+              <rect x="104" y="466" width="192" height="12" class="svg-cardboard" />
+              <!-- Adhesive tape securing bottle -->
+              <polygon points="122,456 144,456 148,472 118,472" class="svg-tape" />
+              <polygon points="256,456 278,456 282,472 252,472" class="svg-tape" />
+              <text x="200" y="498" text-anchor="middle" class="svg-label-sub">Cardboard Base + Tape (Step 1)</text>
+            </g>
+
+            <!-- Inlet Water Faucet (Top Left) -->
+            <g id="part-faucet" class="svg-interactive-part" onclick="toggleFillValve()">
+              <path d="M 38 178 L 154 178 Q 168 178 168 192 L 168 204 L 154 204 L 154 192 L 38 192 Z" class="svg-faucet" />
+              <rect x="86" y="162" width="10" height="16" class="svg-faucet" />
+              <rect x="74" y="156" width="34" height="8" rx="2" class="svg-faucet-knob" />
+              <text x="38" y="148" class="svg-label-mono">WATER TAP</text>
+              <!-- Active fill stream -->
+              <g id="fill-stream-group" style="display: none;">
+                <rect x="157" y="204" width="8" height="260" class="svg-stream" />
+              </g>
+            </g>
+
+            <!-- Drain Spout / Valve (Bottom Right of Bottle) -->
+            <g id="part-drain" class="svg-interactive-part" onclick="toggleDrainValve()">
+              <rect x="268" y="446" width="34" height="10" class="svg-faucet" />
+              <rect x="296" y="446" width="10" height="18" class="svg-faucet" />
+              <rect x="276" y="436" width="18" height="8" rx="2" class="svg-faucet-knob-drain" />
+              <text x="312" y="454" class="svg-label-mono">DRAIN</text>
+              <!-- Active drain stream -->
+              <g id="drain-stream-group" style="display: none;">
+                <path d="M 298 464 Q 302 490 302 518 L 308 518 Q 308 490 304 464 Z" class="svg-stream" />
+              </g>
+            </g>
+
+            <!-- 2-Liter Cut Plastic Bottle Tank -->
+            <g id="part-tank" class="svg-interactive-part" onclick="inspectPart('tank')">
+              <rect x="132" y="218" width="136" height="248" rx="6" class="svg-bottle-bg" />
+              <!-- Water inside clipped interior -->
+              <g clip-path="url(#tank-interior-clip)">
+                <rect id="water-rect" x="132" y="466" width="136" height="0" class="svg-water" />
+                <rect id="water-deep-rect" x="132" y="466" width="136" height="0" class="svg-water-deep" />
+                <ellipse id="water-meniscus" cx="200" cy="466" rx="66" ry="3.5" class="svg-water-top" style="display: none;" />
+              </g>
+
+              <!-- Bottle walls (open cut top) -->
+              <path d="M 132 218 L 132 460 Q 132 466 138 466 L 262 466 Q 268 466 268 460 L 268 218" class="svg-bottle-wall" />
+              <!-- Rim highlight -->
+              <line x1="142" y1="234" x2="142" y2="452" class="svg-bottle-shine" />
+
+              <!-- Volume graduation marks (0 to 2.0 L; 2.0 L = y 274, 0 L = y 466 -> 96 px/L) -->
+              <line x1="132" y1="466" x2="144" y2="466" class="svg-grad-line" />
+              <text x="126" y="469" text-anchor="end" class="svg-grad-text">0.0 L</text>
+
+              <line x1="132" y1="418" x2="142" y2="418" class="svg-grad-line" />
+              <text x="126" y="421" text-anchor="end" class="svg-grad-text">0.5 L</text>
+
+              <line x1="132" y1="370" x2="144" y2="370" class="svg-grad-line" />
+              <text x="126" y="373" text-anchor="end" class="svg-grad-text">1.0 L</text>
+
+              <line x1="132" y1="322" x2="142" y2="322" class="svg-grad-line" />
+              <text x="126" y="325" text-anchor="end" class="svg-grad-text">1.5 L</text>
+
+              <line x1="132" y1="274" x2="268" y2="274" class="svg-grad-line-full" />
+              <text x="126" y="277" text-anchor="end" class="svg-grad-text-full">2.0 L FULL</text>
+            </g>
+
+            <!-- Top-of-Bottle Paper Clip Switch Bridge (Step 3) -->
+            <g id="part-clips" class="svg-interactive-part" onclick="inspectPart('clips')">
+              <!-- Side vertical support arms mounted on bottle top rim -->
+              <rect x="130" y="76" width="6" height="144" class="svg-bridge" />
+              <rect x="264" y="76" width="6" height="144" class="svg-bridge" />
+              <rect x="130" y="70" width="140" height="10" class="svg-bridge" />
+              <text x="200" y="64" text-anchor="middle" class="svg-label-mono">TOP SWITCH FRAME</text>
+
+              <!-- Paper Clip A (Left) & Paper Clip B (Right) with ~1 cm gap -->
+              <path id="clip-a-path" d="M 164 78 L 164 95 Q 164 103 174 103 L 185 103" class="svg-clip" />
+              <path id="clip-b-path" d="M 236 78 L 236 95 Q 236 103 226 103 L 215 103" class="svg-clip" />
+              <text x="152" y="96" text-anchor="end" class="svg-label-sub">Clip A</text>
+              <text x="248" y="96" text-anchor="start" class="svg-label-sub">Clip B</text>
+            </g>
+
+            <!-- Movable Float + Wooden Stick + Aluminum Foil Assembly (Steps 2 & 3 & 5) -->
+            <g id="float-assembly">
+              <!-- Wooden Stick (20-25 cm) -->
+              <g id="part-stick" class="svg-interactive-part" onclick="inspectPart('stick')">
+                <rect id="wooden-stick-rect" x="197" y="294" width="6" height="168" class="svg-stick" />
+              </g>
+              <!-- Aluminum Foil Strip at top of stick -->
+              <g id="part-foil" class="svg-interactive-part" onclick="inspectPart('foil')">
+                <rect id="foil-strip-rect" x="174" y="286" width="52" height="8" rx="1" class="svg-foil" />
+                <line x1="178" y1="288" x2="222" y2="288" class="svg-foil-shine" />
+              </g>
+              <!-- Thermocol Ball Float (hole poked through center) -->
+              <g id="part-float" class="svg-interactive-part" onclick="inspectPart('float')">
+                <circle id="thermocol-ball" cx="200" cy="448" r="18" class="svg-thermocol" />
+                <path id="thermocol-shade" d="M 184 454 A 18 18 0 0 0 216 454 A 18 14 0 0 1 184 454 Z" class="svg-thermocol-shade" />
+                <!-- Center bore hole where stick enters -->
+                <ellipse id="thermocol-hole" cx="200" cy="431" rx="4" ry="2" class="svg-cardboard" />
+              </g>
+            </g>
+
+            <!-- Electrical Circuit Wiring (Step 4) -->
+            <g id="part-wires" class="svg-interactive-part" onclick="inspectPart('wires')">
+              <!-- Wire 1: Battery (+) to Buzzer (+) -->
+              <path id="wire-bat-buzzer" d="M 476 346 L 476 306 L 516 306 L 516 286" class="svg-wire-pos" />
+              <!-- Wire 2: Buzzer (-) to Paper Clip A -->
+              <path id="wire-buzzer-clipa" d="M 554 286 L 554 318 L 326 318 L 326 34 L 164 34 L 164 78" class="svg-wire-sw" />
+              <!-- Wire 3: Paper Clip B to Battery (-) -->
+              <path id="wire-clipb-bat" d="M 236 78 L 236 52 L 306 52 L 306 410 L 514 410 L 514 396" class="svg-wire-neg" />
+
+              <text x="242" y="26" class="svg-label-sub">Wire: Buzzer &rarr; Clip A</text>
+              <text x="398" y="426" class="svg-label-sub">Wire: Clip B &rarr; Battery (-)</text>
+            </g>
+
+            <!-- Small Buzzer (Step 4) -->
+            <g id="part-buzzer" class="svg-interactive-part" onclick="inspectPart('buzzer')">
+              <rect x="502" y="232" width="66" height="54" rx="4" class="svg-buzzer-body" />
+              <circle cx="535" cy="259" r="18" class="svg-buzzer-cone" />
+              <circle cx="535" cy="259" r="7" class="svg-battery-term" />
+              <text x="535" y="222" text-anchor="middle" class="svg-label-mono">BUZZER</text>
+              <!-- Acoustic Sound Waves (shown only when sounding) -->
+              <g id="buzzer-waves" style="display: none;">
+                <path d="M 580 242 A 24 24 0 0 1 580 276" class="svg-buzzer-ring buzzer-wave-anim" />
+                <path d="M 592 232 A 36 36 0 0 1 592 286" class="svg-buzzer-ring buzzer-wave-anim-2" />
+                <path d="M 490 242 A 24 24 0 0 0 490 276" class="svg-buzzer-ring buzzer-wave-anim" />
+                <path d="M 478 232 A 36 36 0 0 0 478 286" class="svg-buzzer-ring buzzer-wave-anim-2" />
+              </g>
+            </g>
+
+            <!-- Power Source: 9V Battery or 2x AA Pack -->
+            <g id="part-battery" class="svg-interactive-part" onclick="inspectPart('battery')">
+              <!-- 9V Battery graphic -->
+              <g id="battery-9v-group">
+                <rect x="462" y="354" width="68" height="44" rx="3" class="svg-battery-body" />
+                <rect x="462" y="354" width="24" height="44" rx="2" class="svg-battery-cap" />
+                <rect x="470" y="344" width="12" height="10" class="svg-battery-term" />
+                <rect x="508" y="344" width="12" height="10" class="svg-battery-term" />
+                <text x="506" y="381" text-anchor="middle" class="svg-battery-text">9V</text>
+                <text x="476" y="340" text-anchor="middle" class="svg-label-mono">+</text>
+                <text x="514" y="340" text-anchor="middle" class="svg-label-mono">&minus;</text>
+              </g>
+              <!-- 2x AA Battery Pack graphic (hidden by default) -->
+              <g id="battery-aa-group" style="display: none;">
+                <rect x="458" y="352" width="76" height="46" rx="2" class="svg-callout-box" />
+                <rect x="464" y="357" width="64" height="16" rx="2" class="svg-battery-aa" />
+                <rect x="464" y="377" width="64" height="16" rx="2" class="svg-battery-aa" />
+                <text x="496" y="369" text-anchor="middle" class="svg-battery-text">1.5V AA</text>
+                <text x="496" y="389" text-anchor="middle" class="svg-battery-text">1.5V AA</text>
+                <text x="476" y="344" text-anchor="middle" class="svg-label-mono">+</text>
+                <text x="514" y="344" text-anchor="middle" class="svg-label-mono">&minus;</text>
+              </g>
+              <text x="496" y="444" text-anchor="middle" id="battery-svg-label" class="svg-label-mono">9V BATTERY</text>
+            </g>
+
+            <!-- Zoomed Contact Switch Detail Lens (Top Center-Right) -->
+            <g id="contact-loupe">
+              <line x1="252" y1="103" x2="352" y2="122" class="svg-grad-line" stroke-dasharray="3 3" />
+              <circle cx="408" cy="122" r="56" class="svg-loupe-bg" />
+              <text x="408" y="194" text-anchor="middle" class="svg-label-mono">SWITCH GAP ZOOM</text>
+              <g clip-path="url(#loupe-clip)">
+                <!-- Magnified Paper Clips A & B -->
+                <path id="loupe-clip-a" d="M 346 104 L 375 104 Q 383 104 383 112 L 395 112" class="svg-clip" />
+                <path id="loupe-clip-b" d="M 470 104 L 441 104 Q 433 104 433 112 L 421 112" class="svg-clip" />
+                <!-- 1 cm gap indicator -->
+                <line x1="396" y1="100" x2="420" y2="100" class="svg-grad-line" />
+                <text id="loupe-gap-text" x="408" y="95" text-anchor="middle" class="svg-grad-text">1.0 cm gap</text>
+                <!-- Magnified Foil Strip -->
+                <rect id="loupe-foil" x="371" y="148" width="74" height="12" rx="2" class="svg-foil" />
+                <rect id="loupe-stick" x="403" y="160" width="10" height="40" class="svg-stick" />
+              </g>
+              <circle cx="408" cy="122" r="56" fill="none" stroke="var(--on-surface)" stroke-width="1.5" />
+            </g>
+
+            <!-- Current Flow Animated Particles (shown only when closed) -->
+            <g id="current-flow-group" style="display: none;"></g>
+
+            <!-- Spotlight Ring for Interactive Steps/Parts -->
+            <rect id="spotlight-rect" x="0" y="0" width="0" height="0" rx="4" class="svg-spotlight" style="display: none;" />
+          </svg>
+        </div>
+
+        <!-- Component Inspector Bar -->
+        <div class="inspector-strip" aria-live="polite">
+          <div class="label" id="inspector-kicker">Interactive Inspector &mdash; Click any part above</div>
+          <div id="inspector-text">Click the 2-liter bottle tank, thermocol float, wooden stick, aluminum foil strip, paper clips, battery, buzzer, or wires to inspect how each component functions.</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Status, Telemetry & Controls -->
+      <div class="control-column">
+        <!-- Lead with State / Result Banner -->
+        <div id="alert-banner" class="alert-banner" role="status" aria-live="polite">
+          <div class="alert-title" id="alert-title">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>Circuit Open &mdash; Tank Not Full</span>
+          </div>
+          <div id="alert-desc">The thermocol float sits below the full trigger point. An air gap separates Paper Clip A and Paper Clip B, keeping the buzzer silent.</div>
+        </div>
+
+        <!-- Telemetry Grid -->
+        <div class="telemetry-wrap">
+          <div class="telemetry-grid">
+            <div class="metric-tile metric-tile--active" id="tile-volume">
+              <span class="label">Water Volume</span>
+              <span class="metric-value" id="val-volume">0.00 L</span>
+              <span class="metric-sub" id="sub-volume">0% of 2.00 L capacity</span>
+            </div>
+            <div class="metric-tile" id="tile-gap">
+              <span class="label">Foil-to-Clip Clearance</span>
+              <span class="metric-value" id="val-clearance">22.9 cm</span>
+              <span class="metric-sub" id="sub-clearance">Switch gap: 1.0 cm open</span>
+            </div>
+            <div class="metric-tile" id="tile-circuit">
+              <span class="label">Circuit State</span>
+              <span class="metric-value" id="val-circuit">OPEN</span>
+              <span class="metric-sub" id="sub-circuit">0.0 mA &bull; 9 V supply</span>
+            </div>
+            <div class="metric-tile" id="tile-buzzer">
+              <span class="label">Buzzer Alert</span>
+              <span class="metric-value" id="val-buzzer">SILENT</span>
+              <span class="metric-sub" id="sub-buzzer">No current flowing</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fill & Drain Controls -->
+        <div class="layer controls-panel">
+          <div>
+            <span class="label">Tank Flow Controls</span>
+          </div>
+
+          <div class="valve-row">
+            <button type="button" id="btn-fill" class="btn btn-primary" onclick="toggleFillValve()" aria-pressed="false">
+              <i data-lucide="droplets" aria-hidden="true"></i>
+              <span id="fill-btn-label">Open Fill Tap</span>
+            </button>
+            <button type="button" id="btn-drain" class="btn btn-secondary" onclick="toggleDrainValve()" aria-pressed="false">
+              <i data-lucide="arrow-down-to-line" aria-hidden="true"></i>
+              <span id="drain-btn-label">Open Drain Valve</span>
+            </button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-input-row">
+              <div class="range-wrap">
+                <label for="slider-volume" class="label">Water Level (0.00 &ndash; 2.20 L)</label>
+                <input type="range" id="slider-volume" class="range-control" min="0" max="2.20" step="0.01" value="0" oninput="syncLevelFromSlider(this.value)">
+              </div>
+              <div class="num-field-wrap">
+                <label for="input-volume" class="label">Liters (L)</label>
+                <input type="number" id="input-volume" class="carbon-input" min="0" max="2.20" step="0.05" value="0.00" oninput="syncLevelFromNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="label" style="margin-bottom: var(--space-xs);">Quick Level Presets</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setWaterPreset(0)">Empty (0.0 L)</button>
+              <button type="button" class="preset-btn" onclick="setWaterPreset(1.0)">Half (1.0 L)</button>
+              <button type="button" class="preset-btn" onclick="setWaterPreset(1.85)">Near Full (1.85 L)</button>
+              <button type="button" class="preset-btn" onclick="setWaterPreset(2.0)">Full Alert (2.0 L)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prototype Calibration (Battery & Stick Position) -->
+        <div class="layer controls-panel">
+          <div>
+            <span class="label">Prototype Calibration (Note 4.1 Specs)</span>
+          </div>
+          <div class="config-grid">
+            <div>
+              <label for="select-battery" class="label">Power Source</label>
+              <select id="select-battery" class="carbon-select" onchange="setBatteryType(this.value)">
+                <option value="9v">9V Battery (9.0 V)</option>
+                <option value="2aa">2&times; AA Batteries (3.0 V)</option>
+              </select>
+            </div>
+            <div>
+              <label for="slider-stick" class="label">Wooden Stick: <span id="stick-cm-readout">22.0 cm</span></label>
+              <input type="range" id="slider-stick" class="range-control" min="20.0" max="25.0" step="0.5" value="22.0" oninput="setStickLength(this.value)">
+            </div>
+          </div>
+          <div class="metric-sub" id="calibration-hint">At 22.0 cm stick length, the aluminum foil contacts both paper clips right at 2.00 L full capacity.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Reference: 5 Build Steps & Materials Checklist -->
+    <section class="reference-section" aria-label="Build steps and materials from Note 4.1">
+      <div>
+        <div style="margin-bottom: var(--space-md);">
+          <span class="label">Construction &amp; Mechanism Walkthrough</span>
+          <h2 class="section-title">How to Build &amp; Position the Prototype</h2>
+        </div>
+        <div class="steps-list" id="steps-list">
+          <button type="button" class="step-item is-active" data-step="1" onclick="selectBuildStep(1)">
+            <span class="step-num">STEP 01</span>
+            <div>
+              <div class="step-title">Make the Tank</div>
+              <p class="step-desc">Cut off the upper portion of a clear 2-liter plastic bottle to form an open water tank, and affix it onto a cardboard base using tape.</p>
+            </div>
+          </button>
+          <button type="button" class="step-item" data-step="2" onclick="selectBuildStep(2)">
+            <span class="step-num">STEP 02</span>
+            <div>
+              <div class="step-title">Make the Float</div>
+              <p class="step-desc">Poke a hole through the center of the thermocol ball, insert the 20&ndash;25 cm wooden stick, and place it inside the bottle so it moves freely up and down with water.</p>
+            </div>
+          </button>
+          <button type="button" class="step-item" data-step="3" onclick="selectBuildStep(3)">
+            <span class="step-num">STEP 03</span>
+            <div>
+              <div class="step-title">Add Paper Clips &amp; Foil Strip</div>
+              <p class="step-desc">Affix two metal paper clips at the top of the bottle with a ~1 cm gap between them to act as open switch contacts, and attach a horizontal aluminum foil strip at the top of the stick.</p>
+            </div>
+          </button>
+          <button type="button" class="step-item" data-step="4" onclick="selectBuildStep(4)">
+            <span class="step-num">STEP 04</span>
+            <div>
+              <div class="step-title">Wire the Buzzer</div>
+              <p class="step-desc">Attach one wire from the 9V (or 2 AA) battery to the buzzer, connect the buzzer to Paper Clip A, and connect Paper Clip B back to the battery.</p>
+            </div>
+          </button>
+          <button type="button" class="step-item" data-step="5" onclick="selectBuildStep(5)">
+            <span class="step-num">STEP 05</span>
+            <div>
+              <div class="step-title">Arrange the Stick</div>
+              <p class="step-desc">Position the stick so that when the tank reaches full capacity, the aluminum foil strip touches both paper clips simultaneously, closing the circuit and sounding the buzzer.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div style="margin-bottom: var(--space-md);">
+          <span class="label">Bill of Materials</span>
+          <h2 class="section-title">Prototype Components</h2>
+        </div>
+        <table class="materials-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Role in Prototype</th>
+              <th style="text-align: right;">Spec</th>
+            </tr>
+          </thead>
+          <tbody id="materials-tbody">
+            <tr data-part="battery">
+              <td><strong>Battery</strong></td>
+              <td>Supplies DC electrical power</td>
+              <td class="mat-qty">9V or 2&times; AA</td>
+            </tr>
+            <tr data-part="buzzer">
+              <td><strong>Small buzzer</strong></td>
+              <td>Audible overflow alert</td>
+              <td class="mat-qty">1 unit</td>
+            </tr>
+            <tr data-part="wires">
+              <td><strong>Connecting wires</strong></td>
+              <td>Series circuit path</td>
+              <td class="mat-qty">2+ leads</td>
+            </tr>
+            <tr data-part="float">
+              <td><strong>Thermocol ball</strong></td>
+              <td>Buoyant water-level float</td>
+              <td class="mat-qty">1 ball</td>
+            </tr>
+            <tr data-part="stick">
+              <td><strong>Wooden stick</strong></td>
+              <td>Transfers float rise upward</td>
+              <td class="mat-qty">20&ndash;25 cm</td>
+            </tr>
+            <tr data-part="foil">
+              <td><strong>Aluminum foil</strong></td>
+              <td>Conductive bridge strip</td>
+              <td class="mat-qty">1 strip</td>
+            </tr>
+            <tr data-part="clips">
+              <td><strong>Metal paper clips</strong></td>
+              <td>Dual open switch terminals</td>
+              <td class="mat-qty">2 clips (1 cm gap)</td>
+            </tr>
+            <tr data-part="tank">
+              <td><strong>Plastic bottle &amp; cardboard</strong></td>
+              <td>Cut-open tank &amp; taped base</td>
+              <td class="mat-qty">2-liter</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Source: Note 4.1 &ldquo;Tank Overflow Alert System&rdquo; (Theme: Environment).</span>
+      <span>Interactive physical &amp; electrical model &mdash; click components or adjust tank volume to test.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       Simulation State & Physical Constants
+       ========================================================================= */
+    const MAX_TANK_LITERS = 2.20;
+    const FULL_TANK_LITERS = 2.00;
+    const TANK_FLOOR_Y = 466;
+    const PX_PER_LITER = 96;          // 2.00 L = 192 px -> waterSurfaceY = 274
+    const PX_PER_CM = 8;              // 1 cm = 8 px
+    const BALL_RADIUS = 18;
+    const DEFAULT_STICK_CM = 22.0;
+    const SWITCH_CONTACT_Y = 103;     // Height where Paper Clip A & B rest
+    const FOIL_HEIGHT = 8;
+    const FOIL_WIDTH = 52;
+    let lastBannerMode = '';
+
+    const simState = {
+      waterLiters: 0.0,
+      isFilling: false,
+      isDraining: false,
+      batteryType: '9v',
+      stickLengthCm: DEFAULT_STICK_CM,
+      soundEnabled: true,
+      selectedStep: 1,
+      inspectedPart: null
+    };
+
+    const PART_INFO = {
+      cardboard: {
+        title: `Cardboard Base & Tape (Step 1)`,
+        desc: `Stabilizes the cut 2-liter plastic bottle vertically on the workbench so the float and stick travel straight upward without tipping.`
+      },
+      tank: {
+        title: `2-Liter Cut Plastic Bottle Tank (Step 1)`,
+        desc: `Clear plastic bottle with its top portion removed to create an open water tank. Holds up to 2.00 L at the full mark before overflowing at the rim.`
+      },
+      float: {
+        title: `Thermocol Ball Float (Step 2)`,
+        desc: `Low-density polystyrene foam ball with a center hole for the stick. Buoyancy pushes it upward as water enters and lets it rest on the bottom when empty.`
+      },
+      stick: {
+        title: `Wooden Stick, 20–25 cm (Step 2 & Step 5)`,
+        desc: `Fixed firmly through the thermocol ball so vertical float movement translates directly to the aluminum foil strip at the top.`
+      },
+      foil: {
+        title: `Horizontal Aluminum Foil Strip (Step 3)`,
+        desc: `Conductive metal bridge attached horizontally to the top of the stick. When it touches both paper clips simultaneously, electrons flow across the 1 cm gap.`
+      },
+      clips: {
+        title: `Dual Metal Paper Clips — 1 cm Gap (Step 3)`,
+        desc: `Paper Clip A and Paper Clip B are mounted at the top of the bottle separated by a ~1 cm air gap, acting as a normally-open electrical switch.`
+      },
+      wires: {
+        title: `Series Circuit Wiring (Step 4)`,
+        desc: `Connects Battery (+) to the buzzer, the buzzer to Paper Clip A, and Paper Clip B back to Battery (−). Current only flows when the foil bridges A and B.`
+      },
+      buzzer: {
+        title: `Small Electronic Buzzer (Step 4)`,
+        desc: `Converts electrical energy into an audible alert tone whenever the circuit closes at full tank capacity.`
+      },
+      battery: {
+        title: `DC Power Source — 9V or 2× AA (Step 4)`,
+        desc: `Provides electrical potential (9.0 V from a 9V battery, or 3.0 V from two AA cells) to drive current through the buzzer when the switch closes.`
+      }
+    };
+
+    const STEP_SPOTLIGHTS = {
+      1: { x: 100, y: 214, w: 200, h: 268, part: 'tank' },
+      2: { x: 174, y: 270, w: 52, h: 202, part: 'float' },
+      3: { x: 126, y: 66, w: 148, h: 52, part: 'clips' },
+      4: { x: 454, y: 224, w: 124, h: 196, part: 'buzzer' },
+      5: { x: 162, y: 72, w: 76, h: 226, part: 'stick' }
+    };
+
+    /* =========================================================================
+       Web Audio API Piezo Buzzer Synthesizer
+       ========================================================================= */
+    let audioCtx = null;
+    let buzzerOsc = null;
+    let buzzerGain = null;
+    let isAudioPlaying = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        audioCtx = new AudioCtor();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function() {});
+      }
+      return audioCtx;
+    }
+
+    function updateAudioBuzzer(circuitClosed) {
+      const shouldSound = circuitClosed && simState.soundEnabled;
+      if (shouldSound) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const freq = simState.batteryType === '9v' ? 2400 : 1950;
+        const targetGain = simState.batteryType === '9v' ? 0.055 : 0.028;
+
+        if (!isAudioPlaying) {
+          buzzerOsc = ctx.createOscillator();
+          buzzerGain = ctx.createGain();
+          buzzerOsc.type = 'square';
+          buzzerOsc.frequency.setValueAtTime(freq, ctx.currentTime);
+          buzzerGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          buzzerGain.gain.exponentialRampToValueAtTime(targetGain, ctx.currentTime + 0.03);
+          buzzerOsc.connect(buzzerGain);
+          buzzerGain.connect(ctx.destination);
+          buzzerOsc.start();
+          isAudioPlaying = true;
+        } else if (buzzerOsc && buzzerGain) {
+          buzzerOsc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.02);
+          buzzerGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.02);
+        }
+      } else if (isAudioPlaying && audioCtx && buzzerGain && buzzerOsc) {
+        try {
+          const now = audioCtx.currentTime;
+          buzzerGain.gain.setTargetAtTime(0.0001, now, 0.015);
+          const oldOsc = buzzerOsc;
+          setTimeout(function() {
+            try { oldOsc.stop(); oldOsc.disconnect(); } catch (e) {}
+          }, 50);
+        } catch (e) {}
+        buzzerOsc = null;
+        buzzerGain = null;
+        isAudioPlaying = false;
+      }
+    }
+
+    /* =========================================================================
+       Physics & Geometry Calculation
+       ========================================================================= */
+    function computePhysics() {
+      const liters = Math.max(0, Math.min(MAX_TANK_LITERS, simState.waterLiters));
+      const waterHeightPx = liters * PX_PER_LITER;
+      const waterSurfaceY = TANK_FLOOR_Y - waterHeightPx;
+
+      // Buoyancy: Thermocol ball rests on floor until water lifts it (25% submerged)
+      const ballRestCenterY = TANK_FLOOR_Y - BALL_RADIUS;
+      const ballFloatCenterY = waterSurfaceY - (BALL_RADIUS * 0.5);
+      const ballCenterY = Math.min(ballRestCenterY, ballFloatCenterY);
+
+      // Wooden stick moves with float; stickLengthCm shifts top foil position
+      const stickPx = simState.stickLengthCm * PX_PER_CM;
+      const stickBottomOffset = 14; // extends slightly below ball center
+      const stickBottomY = ballCenterY + stickBottomOffset;
+      const rawFoilTopY = stickBottomY - stickPx;
+
+      // Physical contact with Paper Clips A & B at SWITCH_CONTACT_Y
+      // Foil strip touches clips when rawFoilTopY <= SWITCH_CONTACT_Y
+      const isClosed = rawFoilTopY <= SWITCH_CONTACT_Y;
+      // Springy paper clips flex up slightly (up to 6 px) instead of foil passing through
+      const clipFlexPx = isClosed ? Math.min(6, (SWITCH_CONTACT_Y - rawFoilTopY) * 0.4) : 0;
+      const foilTopY = isClosed ? SWITCH_CONTACT_Y - clipFlexPx : rawFoilTopY;
+      const adjustedStickBottomY = foilTopY + stickPx;
+
+      const clearancePx = Math.max(0, rawFoilTopY - SWITCH_CONTACT_Y);
+      const clearanceCm = clearancePx / PX_PER_CM;
+
+      // Calculate exact trigger volume for current stick length
+      // Trigger happens when rawFoilTopY == SWITCH_CONTACT_Y -> ballCenterY = SWITCH_CONTACT_Y + stickPx - stickBottomOffset
+      const triggerBallCenterY = SWITCH_CONTACT_Y + stickPx - stickBottomOffset;
+      const triggerWaterSurfaceY = triggerBallCenterY + (BALL_RADIUS * 0.5);
+      const triggerLiters = Math.max(0, (TANK_FLOOR_Y - triggerWaterSurfaceY) / PX_PER_LITER);
+
+      return {
+        liters,
+        waterHeightPx,
+        waterSurfaceY,
+        ballCenterY,
+        stickPx,
+        foilTopY,
+        stickBottomY: adjustedStickBottomY,
+        isClosed,
+        clipFlexPx,
+        clearanceCm,
+        triggerLiters
+      };
+    }
+
+    /* =========================================================================
+       Current Flow Particles along Closed Circuit
+       ========================================================================= */
+    const CIRCUIT_PATH_POINTS = [
+      { x: 476, y: 346 }, // Battery +
+      { x: 476, y: 306 },
+      { x: 516, y: 306 },
+      { x: 516, y: 286 }, // Into buzzer
+      { x: 554, y: 286 }, // Out of buzzer
+      { x: 554, y: 318 },
+      { x: 326, y: 318 },
+      { x: 326, y: 34 },
+      { x: 164, y: 34 },
+      { x: 164, y: 103 }, // Clip A
+      { x: 236, y: 103 }, // Across Foil Bridge to Clip B
+      { x: 236, y: 52 },
+      { x: 306, y: 52 },
+      { x: 306, y: 410 },
+      { x: 514, y: 410 },
+      { x: 514, y: 346 }  // Back to Battery -
+    ];
+
+    function buildSegmentLengths(pts) {
+      const segs = [];
+      let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1].x - pts[i].x;
+        const dy = pts[i + 1].y - pts[i].y;
+        const len = Math.hypot(dx, dy);
+        segs.push({ a: pts[i], b: pts[i + 1], len, start: total });
+        total += len;
+      }
+      return { segs, total };
+    }
+
+    const pathData = buildSegmentLengths(CIRCUIT_PATH_POINTS);
+    let flowOffset = 0;
+
+    function pointAtDist(d) {
+      const wrapped = ((d % pathData.total) + pathData.total) % pathData.total;
+      for (let i = 0; i < pathData.segs.length; i++) {
+        const s = pathData.segs[i];
+        if (wrapped <= s.start + s.len) {
+          const t = (wrapped - s.start) / s.len;
+          return {
+            x: s.a.x + (s.b.x - s.a.x) * t,
+            y: s.a.y + (s.b.y - s.a.y) * t
+          };
+        }
+      }
+      return CIRCUIT_PATH_POINTS[0];
+    }
+
+    function renderCurrentParticles(isClosed) {
+      const group = document.getElementById('current-flow-group');
+      if (!group) return;
+      if (!isClosed) {
+        group.style.display = 'none';
+        return;
+      }
+      group.style.display = 'inline';
+      const dotCount = 18;
+      if (group.children.length !== dotCount) {
+        group.innerHTML = '';
+        for (let i = 0; i < dotCount; i++) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('r', '4');
+          c.setAttribute('class', 'svg-current-dot');
+          group.appendChild(c);
+        }
+      }
+      const spacing = pathData.total / dotCount;
+      for (let i = 0; i < dotCount; i++) {
+        const pos = pointAtDist(flowOffset + i * spacing);
+        const dot = group.children[i];
+        if (dot) {
+          dot.setAttribute('cx', pos.x.toFixed(1));
+          dot.setAttribute('cy', pos.y.toFixed(1));
+        }
+      }
+    }
+
+    /* =========================================================================
+       Render SVG + Telemetry UI
+       ========================================================================= */
+    function renderSimulation() {
+      const p = computePhysics();
+
+      // 1. Water column
+      const waterRect = document.getElementById('water-rect');
+      const waterDeepRect = document.getElementById('water-deep-rect');
+      const meniscus = document.getElementById('water-meniscus');
+      if (waterRect && waterDeepRect && meniscus) {
+        waterRect.setAttribute('y', p.waterSurfaceY.toFixed(1));
+        waterRect.setAttribute('height', p.waterHeightPx.toFixed(1));
+        const deepH = Math.max(0, p.waterHeightPx * 0.45);
+        waterDeepRect.setAttribute('y', (TANK_FLOOR_Y - deepH).toFixed(1));
+        waterDeepRect.setAttribute('height', deepH.toFixed(1));
+        if (p.waterHeightPx > 1) {
+          meniscus.style.display = 'inline';
+          meniscus.setAttribute('cy', p.waterSurfaceY.toFixed(1));
+        } else {
+          meniscus.style.display = 'none';
+        }
+      }
+
+      // 2. Streams (inlet & drain)
+      const fillStream = document.getElementById('fill-stream-group');
+      const drainStream = document.getElementById('drain-stream-group');
+      if (fillStream) fillStream.style.display = simState.isFilling ? 'inline' : 'none';
+      if (drainStream) drainStream.style.display = (simState.isDraining && p.liters > 0.005) ? 'inline' : 'none';
+
+      // 3. Thermocol ball, stick, and foil strip
+      const ball = document.getElementById('thermocol-ball');
+      const shade = document.getElementById('thermocol-shade');
+      const hole = document.getElementById('thermocol-hole');
+      const stick = document.getElementById('wooden-stick-rect');
+      const foil = document.getElementById('foil-strip-rect');
+      const foilShine = document.querySelector('#part-foil .svg-foil-shine');
+
+      if (ball) ball.setAttribute('cy', p.ballCenterY.toFixed(1));
+      if (shade) {
+        const sy = (p.ballCenterY + 6).toFixed(1);
+        shade.setAttribute('d', `M 184 ${sy} A 18 18 0 0 0 216 ${sy} A 18 14 0 0 1 184 ${sy} Z`);
+      }
+      if (hole) hole.setAttribute('cy', (p.ballCenterY - 17).toFixed(1));
+
+      if (stick) {
+        stick.setAttribute('y', (p.foilTopY + FOIL_HEIGHT).toFixed(1));
+        stick.setAttribute('height', Math.max(20, p.stickPx - FOIL_HEIGHT).toFixed(1));
+      }
+      if (foil) {
+        foil.setAttribute('y', p.foilTopY.toFixed(1));
+      }
+      if (foilShine) {
+        foilShine.setAttribute('y1', (p.foilTopY + 2).toFixed(1));
+        foilShine.setAttribute('y2', (p.foilTopY + 2).toFixed(1));
+      }
+
+      // 4. Paper Clips flex & color
+      const clipA = document.getElementById('clip-a-path');
+      const clipB = document.getElementById('clip-b-path');
+      const clipTipY = (SWITCH_CONTACT_Y - p.clipFlexPx).toFixed(1);
+      if (clipA) {
+        clipA.setAttribute('d', `M 164 78 L 164 95 Q 164 ${clipTipY} 174 ${clipTipY} L 185 ${clipTipY}`);
+        clipA.classList.toggle('svg-clip-closed', p.isClosed);
+      }
+      if (clipB) {
+        clipB.setAttribute('d', `M 236 78 L 236 95 Q 236 ${clipTipY} 226 ${clipTipY} L 215 ${clipTipY}`);
+        clipB.classList.toggle('svg-clip-closed', p.isClosed);
+      }
+
+      // 5. Zoom Loupe Detail (magnify clearance by 2.2x)
+      const loupeFoil = document.getElementById('loupe-foil');
+      const loupeStick = document.getElementById('loupe-stick');
+      const loupeClipA = document.getElementById('loupe-clip-a');
+      const loupeClipB = document.getElementById('loupe-clip-b');
+      const loupeGapText = document.getElementById('loupe-gap-text');
+      const loupeClipY = (112 - p.clipFlexPx * 2.0).toFixed(1);
+      const loupeFoilY = p.isClosed ? (112 - p.clipFlexPx * 2.0) : Math.min(176, 112 + p.clearanceCm * 14);
+
+      if (loupeClipA) {
+        loupeClipA.setAttribute('d', `M 346 104 L 375 104 Q 383 104 383 ${loupeClipY} L 395 ${loupeClipY}`);
+        loupeClipA.classList.toggle('svg-clip-closed', p.isClosed);
+      }
+      if (loupeClipB) {
+        loupeClipB.setAttribute('d', `M 470 104 L 441 104 Q 433 104 433 ${loupeClipY} L 421 ${loupeClipY}`);
+        loupeClipB.classList.toggle('svg-clip-closed', p.isClosed);
+      }
+      if (loupeFoil) loupeFoil.setAttribute('y', loupeFoilY.toFixed(1));
+      if (loupeStick) loupeStick.setAttribute('y', (loupeFoilY + 12).toFixed(1));
+      if (loupeGapText) {
+        loupeGapText.textContent = p.isClosed ? `BRIDGED!` : `1.0 cm gap`;
+      }
+
+      // 6. Buzzer sound waves & battery display
+      const waves = document.getElementById('buzzer-waves');
+      if (waves) waves.style.display = p.isClosed ? 'inline' : 'none';
+
+      const bat9v = document.getElementById('battery-9v-group');
+      const batAA = document.getElementById('battery-aa-group');
+      const batLabel = document.getElementById('battery-svg-label');
+      if (bat9v && batAA && batLabel) {
+        const is9v = simState.batteryType === '9v';
+        bat9v.style.display = is9v ? 'inline' : 'none';
+        batAA.style.display = is9v ? 'none' : 'inline';
+        batLabel.textContent = is9v ? `9V BATTERY` : `2× AA (3V)`;
+      }
+
+      // 7. Current particles & Audio
+      renderCurrentParticles(p.isClosed);
+      updateAudioBuzzer(p.isClosed);
+
+      // 8. Update HUD & Telemetry Text
+      updateTelemetryUI(p);
+    }
+
+    function updateTelemetryUI(p) {
+      const pct = Math.min(110, Math.round((p.liters / FULL_TANK_LITERS) * 100));
+      const isNear = !p.isClosed && p.clearanceCm <= 2.5;
+      const voltage = simState.batteryType === '9v' ? 9.0 : 3.0;
+      const currentMa = p.isClosed ? (simState.batteryType === '9v' ? 18.0 : 6.0) : 0.0;
+
+      // Badge & Banner
+      const badge = document.getElementById('circuit-badge');
+      const banner = document.getElementById('alert-banner');
+      const alertTitle = document.getElementById('alert-title');
+      const alertDesc = document.getElementById('alert-desc');
+
+      if (badge) {
+        badge.className = p.isClosed
+          ? `status-tag status-tag--alert`
+          : `status-tag status-tag--safe`;
+        badge.textContent = p.isClosed
+          ? `CLOSED CIRCUIT — BUZZER ALERT`
+          : `OPEN CIRCUIT — SILENT`;
+      }
+
+      if (banner && alertTitle && alertDesc) {
+        const mode = p.isClosed ? 'alarm' : (isNear ? 'near' : 'safe');
+        banner.className = `alert-banner` + (p.isClosed ? ` alert-banner--alarm` : (isNear ? ` alert-banner--near` : ``));
+        if (mode !== lastBannerMode) {
+          lastBannerMode = mode;
+          if (p.isClosed) {
+            alertTitle.innerHTML = `<i data-lucide="bell-ring" aria-hidden="true"></i><span>Circuit Closed — Tank Full Alert!</span>`;
+          } else if (isNear) {
+            alertTitle.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>Approaching Full Level</span>`;
+          } else {
+            alertTitle.innerHTML = `<i data-lucide="shield-check" aria-hidden="true"></i><span>Circuit Open — Tank Safe</span>`;
+          }
+          if (window.lucide) window.lucide.createIcons();
+        }
+        if (p.isClosed) {
+          const overflowNote = p.liters > 2.02 ? ` Water is overflowing the 2.00 L full mark — open the drain valve!` : ` Tank has reached trigger capacity.`;
+          alertDesc.textContent = `The aluminum foil strip bridges Paper Clip A and Paper Clip B. ${voltage.toFixed(0)} V current flows through the buzzer.${overflowNote}`;
+        } else if (isNear) {
+          alertDesc.textContent = `Foil strip is ${p.clearanceCm.toFixed(1)} cm below the paper clips. Circuit remains open until simultaneous contact occurs.`;
+        } else {
+          alertDesc.textContent = p.liters <= 0.02
+            ? `The tank is empty and the thermocol float rests on the bottom. The 1 cm gap between the paper clips keeps the circuit open.`
+            : `The thermocol float rises with the water level, lifting the stick toward the paper clips. No alarm rings yet.`;
+        }
+      }
+
+      // Metric Tiles
+      const valVol = document.getElementById('val-volume');
+      const subVol = document.getElementById('sub-volume');
+      const valClear = document.getElementById('val-clearance');
+      const subClear = document.getElementById('sub-clearance');
+      const valCirc = document.getElementById('val-circuit');
+      const subCirc = document.getElementById('sub-circuit');
+      const valBuz = document.getElementById('val-buzzer');
+      const subBuz = document.getElementById('sub-buzzer');
+
+      if (valVol) valVol.textContent = `${p.liters.toFixed(2)} L`;
+      if (subVol) subVol.textContent = `${pct}% of 2.00 L capacity`;
+
+      if (valClear) valClear.textContent = p.isClosed ? `0.0 cm` : `${p.clearanceCm.toFixed(1)} cm`;
+      if (subClear) subClear.textContent = p.isClosed ? `Foil touching Clip A & B` : `Switch gap: 1.0 cm open`;
+
+      if (valCirc) valCirc.textContent = p.isClosed ? `CLOSED` : `OPEN`;
+      if (subCirc) subCirc.textContent = `${currentMa.toFixed(1)} mA • ${voltage.toFixed(1)} V supply`;
+
+      if (valBuz) valBuz.textContent = p.isClosed ? `RINGING` : `SILENT`;
+      if (subBuz) {
+        if (!p.isClosed) {
+          subBuz.textContent = `No current flowing`;
+        } else {
+          subBuz.textContent = simState.soundEnabled
+            ? (simState.batteryType === '9v' ? `Active tone (2.4 kHz, 9V)` : `Softer tone (1.95 kHz, 3V)`)
+            : `Visual alert only (audio muted)`;
+        }
+      }
+
+      const tileCircuit = document.getElementById('tile-circuit');
+      const tileBuzzer = document.getElementById('tile-buzzer');
+      if (tileCircuit) {
+        tileCircuit.className = `metric-tile` + (p.isClosed ? ` metric-tile--alarm` : ``);
+      }
+      if (tileBuzzer) {
+        tileBuzzer.className = `metric-tile` + (p.isClosed ? ` metric-tile--alarm` : ``);
+      }
+
+      // Sync Inputs (without causing feedback snap if focused)
+      const sliderVol = document.getElementById('slider-volume');
+      const inputVol = document.getElementById('input-volume');
+      if (sliderVol && document.activeElement !== sliderVol) {
+        sliderVol.value = p.liters.toFixed(2);
+      }
+      if (inputVol && document.activeElement !== inputVol) {
+        inputVol.value = p.liters.toFixed(2);
+      }
+
+      // Update valve buttons
+      const btnFill = document.getElementById('btn-fill');
+      const lblFill = document.getElementById('fill-btn-label');
+      const btnDrain = document.getElementById('btn-drain');
+      const lblDrain = document.getElementById('drain-btn-label');
+      if (btnFill && lblFill) {
+        btnFill.className = simState.isFilling ? `btn btn-active-fill` : `btn btn-primary`;
+        btnFill.setAttribute('aria-pressed', simState.isFilling ? `true` : `false`);
+        lblFill.textContent = simState.isFilling ? `Close Fill Tap` : `Open Fill Tap`;
+      }
+      if (btnDrain && lblDrain) {
+        btnDrain.className = simState.isDraining ? `btn btn-active-drain` : `btn btn-secondary`;
+        btnDrain.setAttribute('aria-pressed', simState.isDraining ? `true` : `false`);
+        lblDrain.textContent = simState.isDraining ? `Close Drain Valve` : `Open Drain Valve`;
+      }
+
+      // Calibration hint
+      const stickReadout = document.getElementById('stick-cm-readout');
+      const calibHint = document.getElementById('calibration-hint');
+      if (stickReadout) stickReadout.textContent = `${simState.stickLengthCm.toFixed(1)} cm`;
+      if (calibHint) {
+        calibHint.textContent = `At ${simState.stickLengthCm.toFixed(1)} cm stick length, the aluminum foil contacts both paper clips at ${p.triggerLiters.toFixed(2)} L.`;
+      }
+
+      // Update active preset highlight
+      const presets = document.querySelectorAll('.preset-btn');
+      const presetVals = [0, 1.0, 1.85, 2.0];
+      presets.forEach(function(btn, idx) {
+        const match = Math.abs(p.liters - presetVals[idx]) < 0.02;
+        btn.classList.toggle('is-selected', match);
+      });
+    }
+
+    /* =========================================================================
+       Animation Loop (Fluid Fill/Drain + Electron Flow)
+       ========================================================================= */
+    let lastTick = performance.now();
+    let persistTimer = null;
+
+    function schedulePersist() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(function() {
+        saveAppState();
+      }, 250);
+    }
+
+    async function saveAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          waterLiters: Number(simState.waterLiters.toFixed(2)),
+          batteryType: simState.batteryType,
+          stickLengthCm: simState.stickLengthCm,
+          soundEnabled: simState.soundEnabled,
+          selectedStep: simState.selectedStep
+        });
+      } catch (e) {}
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.1, (now - lastTick) / 1000);
+      lastTick = now;
+      let changed = false;
+
+      if (simState.isFilling) {
+        simState.waterLiters = Math.min(MAX_TANK_LITERS, simState.waterLiters + 0.28 * dt);
+        if (simState.waterLiters >= MAX_TANK_LITERS) {
+          simState.isFilling = false;
+        }
+        changed = true;
+      }
+      if (simState.isDraining) {
+        simState.waterLiters = Math.max(0, simState.waterLiters - 0.34 * dt);
+        if (simState.waterLiters <= 0) {
+          simState.isDraining = false;
+        }
+        changed = true;
+      }
+
+      const p = computePhysics();
+      if (p.isClosed) {
+        const speed = simState.batteryType === '9v' ? 140 : 75;
+        flowOffset = (flowOffset + speed * dt) % pathData.total;
+        renderCurrentParticles(true);
+      }
+
+      if (changed) {
+        renderSimulation();
+        schedulePersist();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       Hoisted User Interaction Handlers
+       ========================================================================= */
+    function toggleFillValve() {
+      ensureAudioContext();
+      simState.isFilling = !simState.isFilling;
+      if (simState.isFilling) simState.isDraining = false;
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function toggleDrainValve() {
+      ensureAudioContext();
+      simState.isDraining = !simState.isDraining;
+      if (simState.isDraining) simState.isFilling = false;
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function syncLevelFromSlider(val) {
+      ensureAudioContext();
+      simState.isFilling = false;
+      simState.isDraining = false;
+      const num = parseFloat(val);
+      simState.waterLiters = isNaN(num) ? 0 : Math.max(0, Math.min(MAX_TANK_LITERS, num));
+      const inputVol = document.getElementById('input-volume');
+      if (inputVol) inputVol.value = simState.waterLiters.toFixed(2);
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function syncLevelFromNumber(val) {
+      ensureAudioContext();
+      simState.isFilling = false;
+      simState.isDraining = false;
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      simState.waterLiters = Math.max(0, Math.min(MAX_TANK_LITERS, num));
+      const sliderVol = document.getElementById('slider-volume');
+      if (sliderVol) sliderVol.value = simState.waterLiters.toFixed(2);
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function setWaterPreset(liters) {
+      ensureAudioContext();
+      simState.isFilling = false;
+      simState.isDraining = false;
+      simState.waterLiters = Math.max(0, Math.min(MAX_TANK_LITERS, liters));
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function setBatteryType(val) {
+      ensureAudioContext();
+      simState.batteryType = val === '2aa' ? '2aa' : '9v';
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function setStickLength(val) {
+      ensureAudioContext();
+      const num = parseFloat(val);
+      simState.stickLengthCm = isNaN(num) ? DEFAULT_STICK_CM : Math.max(20.0, Math.min(25.0, num));
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function toggleSound() {
+      ensureAudioContext();
+      simState.soundEnabled = !simState.soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      const lbl = document.getElementById('sound-label');
+      if (btn && lbl) {
+        btn.setAttribute('aria-pressed', simState.soundEnabled ? `true` : `false`);
+        lbl.textContent = simState.soundEnabled ? `Buzzer Audio: On` : `Buzzer Audio: Muted`;
+        const icon = btn.querySelector('i');
+        if (icon) {
+          icon.setAttribute('data-lucide', simState.soundEnabled ? `volume-2` : `volume-x`);
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function resetSimulation() {
+      ensureAudioContext();
+      simState.waterLiters = 0.0;
+      simState.isFilling = false;
+      simState.isDraining = false;
+      simState.batteryType = '9v';
+      simState.stickLengthCm = DEFAULT_STICK_CM;
+      simState.selectedStep = 1;
+
+      const selBat = document.getElementById('select-battery');
+      const sldStick = document.getElementById('slider-stick');
+      if (selBat) selBat.value = '9v';
+      if (sldStick) sldStick.value = DEFAULT_STICK_CM.toFixed(1);
+
+      selectBuildStep(1);
+      renderSimulation();
+      schedulePersist();
+    }
+
+    function inspectPart(partKey) {
+      const info = PART_INFO[partKey];
+      const kicker = document.getElementById('inspector-kicker');
+      const text = document.getElementById('inspector-text');
+      if (info && kicker && text) {
+        kicker.textContent = info.title;
+        text.textContent = info.desc;
+      }
+
+      // Highlight row in materials table
+      const rows = document.querySelectorAll('#materials-tbody tr');
+      rows.forEach(function(row) {
+        row.classList.toggle('is-highlighted', row.dataset.part === partKey);
+      });
+    }
+
+    function selectBuildStep(stepNum) {
+      simState.selectedStep = stepNum;
+      const items = document.querySelectorAll('#steps-list .step-item');
+      items.forEach(function(item) {
+        item.classList.toggle('is-active', Number(item.dataset.step) === stepNum);
+      });
+
+      const spot = document.getElementById('spotlight-rect');
+      const cfg = STEP_SPOTLIGHTS[stepNum];
+      if (spot && cfg) {
+        spot.setAttribute('x', cfg.x);
+        spot.setAttribute('y', cfg.y);
+        spot.setAttribute('width', cfg.w);
+        spot.setAttribute('height', cfg.h);
+        spot.style.display = 'inline';
+        inspectPart(cfg.part);
+      }
+      schedulePersist();
+    }
+
+    /* =========================================================================
+       Startup & State Restoration
+       ========================================================================= */
+    async function initApp() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.waterLiters === 'number') {
+              simState.waterLiters = Math.max(0, Math.min(MAX_TANK_LITERS, saved.waterLiters));
+            }
+            if (saved.batteryType === '9v' || saved.batteryType === '2aa') {
+              simState.batteryType = saved.batteryType;
+            }
+            if (typeof saved.stickLengthCm === 'number') {
+              simState.stickLengthCm = Math.max(20.0, Math.min(25.0, saved.stickLengthCm));
+            }
+            if (typeof saved.soundEnabled === 'boolean') {
+              simState.soundEnabled = saved.soundEnabled;
+            }
+            if (typeof saved.selectedStep === 'number' && saved.selectedStep >= 1 && saved.selectedStep <= 5) {
+              simState.selectedStep = saved.selectedStep;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Sync initial form controls to restored state
+      const selBat = document.getElementById('select-battery');
+      const sldStick = document.getElementById('slider-stick');
+      const btnSound = document.getElementById('btn-sound');
+      const lblSound = document.getElementById('sound-label');
+
+      if (selBat) selBat.value = simState.batteryType;
+      if (sldStick) sldStick.value = simState.stickLengthCm.toFixed(1);
+      if (btnSound && lblSound) {
+        btnSound.setAttribute('aria-pressed', simState.soundEnabled ? `true` : `false`);
+        lblSound.textContent = simState.soundEnabled ? `Buzzer Audio: On` : `Buzzer Audio: Muted`;
+        const icon = btnSound.querySelector('i');
+        if (icon) {
+          icon.setAttribute('data-lucide', simState.soundEnabled ? `volume-2` : `volume-x`);
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+
+      selectBuildStep(simState.selectedStep);
+      renderSimulation();
+      lastTick = performance.now();
+      requestAnimationFrame(tick);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
